@@ -2,7 +2,7 @@
 
 Website for **Educated Mageza Holdings** — a South African multi-service company offering web design, custom business systems, and logistics & transport solutions.
 
-**Live site:** <https://teboho-mohale98.github.io/educatedMageza/>
+**Live site:** <https://educated-mageza.vercel.app/>
 
 ## Contents
 
