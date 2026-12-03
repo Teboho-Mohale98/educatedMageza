@@ -45,13 +45,38 @@
         sections.forEach(function (s) { if (s) navObs.observe(s); });
 
         // ----- Reveal on scroll -----
-        var revealEls = document.querySelectorAll('.section-header, .about-text, .stat-card, .service-category, .portfolio-item, .contact-info, .contact-form, .quote-form');
+        var revealEls = document.querySelectorAll('.section-header, .about-text, .stat-card, .service-category, .process-step, .portfolio-item, .cta-inner, .contact-info, .contact-form, .quote-form');
         var revealObs = new IntersectionObserver(function (entries) {
             entries.forEach(function (entry) {
                 if (entry.isIntersecting) { entry.target.classList.add('visible'); revealObs.unobserve(entry.target); }
             });
         }, { threshold: 0.12 });
-        revealEls.forEach(function (el) { el.classList.add('reveal'); revealObs.observe(el); });
+        revealEls.forEach(function (el, i) {
+            el.classList.add('reveal');
+            // Stagger cards that sit side by side
+            if (/stat-card|process-step|portfolio-item|service-category/.test(el.className)) {
+                el.style.transitionDelay = ((i % 4) * 90) + 'ms';
+            }
+            revealObs.observe(el);
+        });
+
+        // ----- Count-up numbers -----
+        var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var countObs = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) return;
+                countObs.unobserve(entry.target);
+                var el = entry.target, target = +el.getAttribute('data-count');
+                if (reduceMotion) { el.textContent = target; return; }
+                var start = performance.now(), dur = 1400;
+                (function tick(now) {
+                    var t = Math.min((now - start) / dur, 1);
+                    el.textContent = Math.round(target * (1 - Math.pow(1 - t, 3)));
+                    if (t < 1) requestAnimationFrame(tick);
+                })(start);
+            });
+        }, { threshold: 0.6 });
+        document.querySelectorAll('[data-count]').forEach(function (el) { countObs.observe(el); });
     }
 
     // ----- Service buttons pre-select the quote form -----
